@@ -235,7 +235,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .subt{display:grid;grid-template-columns:26px minmax(0,1fr) 30px;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 10px}
 .subt .chk{width:22px;height:22px}
 .subt .chk svg{width:11px;height:11px}
-.subt input{border:0;background:transparent;font-size:14px;width:100%}
+.subt input{border:0;background:transparent;font-size:16px;width:100%}
 .subt .x{color:var(--ink3);font-size:18px}
 .sublist{margin-top:6px;display:flex;flex-direction:column;gap:3px}
 .sublist span{font-size:12px;color:var(--ink2)}
@@ -255,7 +255,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .ed-icon{position:relative}
 .ed-pen{position:absolute;bottom:-4px;inset-inline-end:-4px;width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:12px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .ed-texts{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ed-desc{border:0;background:transparent;resize:none;font-size:14px;color:var(--ink2);padding:4px 0;min-height:28px;overflow:hidden;width:100%}
+.ed-desc{border:0;background:transparent;resize:none;font-size:16px;color:var(--ink2);padding:4px 0;min-height:28px;overflow:hidden;width:100%}
 .ed-desc::placeholder{color:var(--ink3)}
 .ed-colors{margin-top:14px;gap:8px}
 .ed-colors button{width:28px;height:28px}
@@ -291,3 +291,7 @@ a.chip{text-decoration:none}
 .ribbox{background:var(--bg2);border-radius:18px;padding:14px;display:grid;gap:4px;margin:12px 0;text-align:center}
 .ribbox b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:.5px;user-select:all;overflow-wrap:anywhere}
 .ribbox small{color:var(--ink2)}
+
+/* no zoom: pinch and double-tap disabled, inputs >=16px so iOS never zooms on focus */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:16px}

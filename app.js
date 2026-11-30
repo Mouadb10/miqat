@@ -579,11 +579,11 @@ function drawEditor() {
       <div class="quick">${[1, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180].map(v => `<button type="button" data-ed="d" data-v="${v}">${dur(v)}</button>`).join('')}</div></div>` : '';
   const dateF = D.mode !== 'inbox' ? `<div class="field"><div class="flabel">${D.rep === 'once' ? T('النهار') : T('كتبدا من')}</div>
       <div class="chips"><button type="button" class="chip ${D.date === todayISO() ? 'on' : ''}" data-ed="date" data-v="${todayISO()}">${T('اليوم')}</button><button type="button" class="chip ${D.date === tomorrow ? 'on' : ''}" data-ed="date" data-v="${tomorrow}">${T('غدا')}</button>
-      <input type="date" class="inp" id="ed-date" value="${D.date}" style="flex:1;min-width:140px;padding:8px 12px;font-size:14px"></div></div>
+      <input type="date" class="inp" id="ed-date" value="${D.date}" style="flex:1;min-width:140px;padding:8px 12px;font-size:16px"></div></div>
     <div class="field"><div class="flabel">${T('التكرار')}</div>
       <div class="chips">${[['once', 'مرة وحدة'], ['day', 'كل نهار'], ['days', 'أيام محددة'], ['week', 'كل سيمانة'], ['month', 'كل شهر']].map(([v, l]) => `<button type="button" class="chip ${D.rep === v ? 'on' : ''}" data-ed="rep" data-v="${v}">${T(l)}</button>`).join('')}</div>
       ${D.rep === 'days' ? `<div class="days7">${[6, 0, 1, 2, 3, 4, 5].map(i => `<button type="button" class="${D.days.includes(i) ? 'on' : ''}" data-edday="${i}">${(isEN() ? WD1EN : WD1)[i]}</button>`).join('')}</div>` : ''}
-      ${D.rep !== 'once' ? `<div class="quick"><span class="muted" style="align-self:center">${T('حتى:')}</span><input type="date" class="inp" id="ed-until" value="${D.until || ''}" style="width:auto;padding:6px 10px;font-size:13px">${D.until ? `<button type="button" data-ed="until" data-v="">${T('بلا نهاية')}</button>` : ''}</div>` : ''}</div>` : '';
+      ${D.rep !== 'once' ? `<div class="quick"><span class="muted" style="align-self:center">${T('حتى:')}</span><input type="date" class="inp" id="ed-until" value="${D.until || ''}" style="width:auto;padding:6px 10px;font-size:16px">${D.until ? `<button type="button" data-ed="until" data-v="">${T('بلا نهاية')}</button>` : ''}</div>` : ''}</div>` : '';
   const alertsF = D.mode === 'prayer' || D.mode === 'time' ? `<div class="field"><div class="flabel">${T('التنبيهات')}</div>
       <div class="chips">${[[0, 'فالبداية'], [5, '5د قبل'], [10, '10د قبل'], [15, '15د قبل'], [30, '30د قبل'], [60, 'ساعة قبل'], [-1, 'فالنهاية']].map(([v, l]) => `<button type="button" class="chip ${D.alerts.includes(v) ? 'on' : ''}" data-edalert="${v}">${T(l)}</button>`).join('')}
       ${D.alerts.filter(v => ![0, 5, 10, 15, 30, 60, -1].includes(v)).map(v => `<button type="button" class="chip on" data-edalert="${v}">${T('{0} قبل', dur(v))}</button>`).join('')}
@@ -998,5 +998,6 @@ let lastDay = todayISO();
 setInterval(() => { const t = todayISO(); if (t !== lastDay) { if (S.date === lastDay) S.date = t; lastDay = t; render(); scheduleAlerts(); } }, 30000);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('fab').addEventListener('click', () => { if (S.tab === 'tasks') openEditor(newDraft({ mode: 'inbox', list: S.listTab === 'all' ? (settings().lists || [''])[0] : S.listTab })); else openEditor(newDraft(S.tab === 'habits' ? { habit: true, rep: 'day' } : nearDraft())); });
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 window.MIQAT = { DB, S, render };
 })();
