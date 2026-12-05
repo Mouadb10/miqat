@@ -450,3 +450,23 @@ details.oth summary{text-align:center;color:var(--ink2);font-size:13px;margin:4p
 .sr .toggle{pointer-events:none;flex:none}
 
 .dhikr p{font-family:var(--fq);font-size:17px;line-height:1.9}
+
+/* rearrange mode */
+.arrbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0 0}
+.arrbar.on{position:sticky;top:8px;z-index:6;justify-content:space-between;padding:8px 10px 8px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);font-size:13px;color:var(--accent-d)}
+.tl.arr .row[data-drag] .cap{touch-action:none;cursor:grab;animation:wig 1.6s ease-in-out infinite}
+.tl.arr .row[data-drag] .cap::after{content:"⋮⋮";position:absolute;bottom:-14px;font-size:10px;color:var(--ink3);letter-spacing:-2px}
+.row.dragging{z-index:20;transition:none}.row.dragging .cap{animation:none;cursor:grabbing;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:scale(1.08)}
+.row.dragging .t{color:var(--accent);font-weight:700}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.tl.arr .row[data-drag] .cap{animation:none}}
+
+/* debts card (from دين) */
+.debts{display:block;margin:10px 0 0;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.debts .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.debts .dh small{color:var(--ink3);font-size:12px}
+.drow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.drow .dd{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.drow .dd.in{background:var(--accent-soft);color:var(--accent)}.drow .dd.out{background:var(--love-soft);color:var(--love)}
+.drow .dn{flex:1;min-width:0}.drow .dn b{display:block;font-size:14px}.drow .dn small{font-size:12px;color:var(--ink2)}
+.drow.late .dn small{color:var(--love)}
+.drow .da{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.drow .da small{font-weight:400;color:var(--ink3);font-size:11px}

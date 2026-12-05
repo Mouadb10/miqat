@@ -347,13 +347,14 @@ function itemRow(e) {
   const subs = (b.subs || []), sd = rec(doneId(b, S.date)), subDone = (sd && sd.subs) || b._subs || {};
   const tags = [];
   if (b.love) tags.push(`<span class="tag love">♥ ${esc(b.tag)}</span>`);
-  else tags.push(`<span class="tag">${esc(relText(b, S.date))}</span>`);
+  else tags.push(`<span class="tag">${b.moves && b.moves[S.date] != null ? '↕ ' + T('تبدلات غير اليوم') : esc(relText(b, S.date))}</span>`);
   if (b.habit) tags.push(`<span class="tag hb">${T('عادة')}</span>`);
   if (b.rep && b.rep !== 'once' && !b.habit) tags.push(`<span class="tag">↻ ${esc(repText(b))}</span>`);
   if (subs.length) tags.push(`<span class="tag">☑ ${subs.filter((s, i) => s.done || subDone[i]).length}/${subs.length}</span>`);
   const running = S.date === todayISO() && !done && b.d && nowMin() >= m && nowMin() < m + b.d;
   if (running) tags.unshift(`<span class="tag run" data-act="focus" data-id="${esc(b.id)}">▶ ${T('Focus · باقي {0}', dur(m + b.d - nowMin()))}</span>`);
-  return `<div class="row ${done ? 'done' : ''} ${running ? 'running' : ''}" style="--cc:${col(b.c)}">
+  const dragId = !b.love && !b.isl && !String(b.id).startsWith('isl-') && rec(b.id) ? b.id : '';
+  return `<div class="row ${done ? 'done' : ''} ${running ? 'running' : ''}" style="--cc:${col(b.c)}" data-m="${m}"${dragId ? ` data-drag="${esc(dragId)}"` : ''}>
     <div class="t">${fm(m)}</div>
     <div class="rail"><div class="cap ${done ? 'done' : ''}" style="height:${h}px">${esc(b.e || '✅')}</div></div>
     <button class="body" data-act="open" data-id="${esc(b.id)}"><div class="tm">${fm(m)}${b.d ? ' – ' + fm(m + b.d) + ' (' + dur(b.d) + ')' : ''}</div><div class="ti">${esc(b.ti)}</div><div class="tags">${tags.join('')}</div></button>
@@ -362,7 +363,7 @@ function itemRow(e) {
 function viewToday() {
   const { ev, allday, isl } = dayEvents(S.date), isToday = S.date === todayISO(), N = nowMin();
   let out = '', prevEnd = null, nowDone = !isToday;
-  const nowRow = `<div class="now"><div class="t">${fm(N)}</div><div class="bar"></div></div>`;
+  const nowRow = `<div class="now" data-m="${N}"><div class="t">${fm(N)}</div><div class="bar"></div></div>`;
   ev.forEach(e => {
     if (!nowDone && e.m > N) { out += nowRow; nowDone = true; }
     if (prevEnd !== null && e.k !== 'minor') {
@@ -372,13 +373,13 @@ function viewToday() {
     if (e.k === 'gate') {
       const p = e.p, st = prayLog(S.date, p.id), lab = { jamaa: T('فالجماعة ✓'), ontime: T('فالوقت ✓'), late: T('متأخر'), missed: T('فاتتني') }[st];
       const until = e.m - N, jum = p.id === 'dhuhr' && dayOf(S.date).getDay() === 5 && settings().jumua !== false;
-      out += `<button class="gate ${jum ? 'g-jumua' : p.g}" data-act="pray" data-id="${p.id}">
+      out += `<button class="gate ${jum ? 'g-jumua' : p.g}" data-act="pray" data-id="${p.id}" data-m="${e.m}">
         ${isToday && until > 0 && until <= 180 ? `<span class="soon">${T('بعد {0}', dur(until))}</span>` : ''}
         <div class="orb">${IC[p.ic]}</div><div><div class="nm">${pName(p.id, S.date)}</div><div class="meta">${fm(e.m)}</div></div>
         <span class="st ${st ? '' : 'empty'}">${st ? lab : prayLocked(S.date, p.id) ? '🔒' : T('سجّل')}</span></button>`;
       prevEnd = e.m + 15;
     } else if (e.k === 'minor') {
-      out += `<div class="conn"><div></div><div class="ln"></div><div></div></div><div class="minor"><div class="t">${fm(e.m)}</div><div class="sun">${e.ic}</div><div>${esc(e.tx)}</div></div>`;
+      out += `<div class="conn"><div></div><div class="ln"></div><div></div></div><div class="minor" data-m="${e.m}"><div class="t">${fm(e.m)}</div><div class="sun">${e.ic}</div><div>${esc(e.tx)}</div></div>`;
     } else {
       out += itemRow(e); prevEnd = Math.max(prevEnd || 0, e.m + (e.b.d || 0));
     }
@@ -390,7 +391,7 @@ function viewToday() {
   const ad = allday.length ? `<div class="allday">${allday.map(b => { const dn = b.love ? false : isDone(b, S.date); return `<button class="adchip ${dn ? 'done' : ''}" style="--cc:${col(b.c)}" data-act="${b._task ? 'tdone' : b.noTick ? 'open' : 'tick'}" data-id="${esc(b.id)}">${esc(b.e)} ${esc(b.ti)}</button>`; }).join('')}</div>` : '';
   const empty = !recs('block').length ? `<div class="empty-day">${T('النهار خاوي. ضغط على + و زيد أول حاجة، مثلا «أذكار الصباح» 10 دقايق بعد الفجر.')}</div>` : '';
   const pn = planItems(S.date).length, planB = S.date >= todayISO() ? `<button class="planbtn" data-act="tab" data-v="plan"><span style="font-size:20px">☀️</span><span style="flex:1"><b>${T('خطط نهارك')}</b><small>${pn ? T('{0} حوايج كتسناك تختار', pn) : T('كلشي مخطط ✓')}</small></span>${pn ? `<span class="pcount">${pn}</span>` : ''}<span class="sch">‹</span></button>` : '';
-  return header() + prayerBar() + planB + nudgeCard() + islC + overdueCard() + ad + enC + `<div class="tl">${out}</div>` + empty + motivCard('day');
+  return header() + prayerBar() + planB + nudgeCard() + debtsCard() + islC + overdueCard() + ad + enC + arrBar() + `<div class="tl ${S.arrange ? 'arr' : ''}">${out}</div>` + empty + motivCard('day');
 }
 
 function overdueCard() {
@@ -474,6 +475,7 @@ function viewMore() {
     ${row('adjust', T('تعديل الدقايق'), T('باش يتطابق مع المسجد ديالك'), `<span class="val">${PRAYERS.filter(p => (st.adj || {})[p.id]).length ? '✓' : ''}</span>`)}
     <div class="setrow"><div class="tx"><b>${T('الأيام الإسلامية')}</b><small>${T('رمضان، الصيام، الأعياد، الجمعة')}</small></div>${tg('islamic', st.islamic !== false)}</div>
     ${row('hijri', T('التاريخ الهجري'), esc(hijri(todayISO())), `<span class="val">${(+st.hijriAdj || 0) > 0 ? '+' : ''}${+st.hijriAdj || 0}</span>`)}
+    <div class="setrow"><div class="tx"><b>${T('ديون قريبة من دين')}</b><small>${T('كارطة فالنهار: اللي خاصك تخلص ولا تقبض')}</small></div>${tg('debts', st.debts !== false)}</div>
     <div class="setrow"><div class="tx"><b>${T('صلاة الجمعة')}</b><small>${T('نهار الجمعة الظهر كيولي «الجمعة»')}</small></div>${tg('jumua', st.jumua !== false)}</div>
   </div>
   <h4>${T('التنبيهات')}</h4>
@@ -1290,6 +1292,8 @@ function v2act(a, id, v, b, t) {
     case 'dm': document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', x === b)); return true;
     case 'motivnext': motivOff++; render(); return true;
     case 'motiv': setSettings({ motiv: settings().motiv === false }); render(); return true;
+    case 'arrange': S.arrange = !S.arrange; render(); return true;
+    case 'mvapply': if (v) moveBlock(S.mv.id, S.mv.m, v); else { closeSheet(); render(); } return true;
     case 'noop': return true;
   }
   return false;
@@ -1329,6 +1333,90 @@ function motivCard(ctx) {
   const m = motivPick(ctx); if (!m) return '';
   const tr = isFR() ? m[4] : isEN() ? m[3] : '';
   return `<button class="motiv" data-act="motivnext" data-v="${ctx}"><span class="mq">${m[0]}</span>${tr ? `<span class="mt">${esc(tr)}</span>` : ''}<small>${esc(m[1])}</small></button>`;
+}
+
+
+// ---- rearrange mode: drag items on the timeline (only after tapping «رتّب») ----
+function arrBar() {
+  if (!recs('block').some(b => occurs(b, S.date) && b.mode !== 'allday')) return '';
+  return S.arrange ? `<div class="arrbar on"><span>↕ ${T('سحب أي حاجة من الأيقونة ديالها لوقت جديد')}</span><button class="chip on" data-act="arrange">${T('ساليت')}</button></div>`
+    : `<div class="arrbar"><button class="chip" data-act="arrange">↕ ${T('رتّب الجدول')}</button></div>`;
+}
+const DRG = {};
+function dragMin(y, skip) {
+  const A = [...document.querySelectorAll('.tl [data-m]')].filter(x => x !== skip).map(x => { const r = x.getBoundingClientRect(); return { y: r.top + r.height / 2, m: +x.dataset.m }; }).sort((a, b) => a.y - b.y);
+  if (!A.length) return null;
+  if (y <= A[0].y) return A[0].m - (A[0].y - y) / 2;
+  for (let i = 1; i < A.length; i++) if (y <= A[i].y) { const a = A[i - 1], b = A[i], f = (y - a.y) / Math.max(1, b.y - a.y); return a.m + f * (b.m - a.m); }
+  const L = A[A.length - 1]; return L.m + (y - L.y) / 2;
+}
+document.addEventListener('pointerdown', e => {
+  if (!S.arrange) return; const cap = e.target.closest('.tl.arr .row[data-drag] .cap'); if (!cap) return;
+  const row = cap.closest('.row'); e.preventDefault(); cap.setPointerCapture(e.pointerId);
+  Object.assign(DRG, { row, cap, id: row.dataset.drag, y0: e.clientY, m0: +row.dataset.m, m: +row.dataset.m, on: true });
+  row.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(8);
+});
+document.addEventListener('pointermove', e => {
+  if (!DRG.on) return; const dy = e.clientY - DRG.y0; DRG.row.style.transform = `translateY(${dy}px)`;
+  let m = dragMin(e.clientY, DRG.row); if (m == null) return; m = clamp(Math.round(m / 5) * 5, 0, 1435); DRG.m = m;
+  const t = DRG.row.querySelector('.t'); if (t) t.textContent = fm(m);
+  const tm = DRG.row.querySelector('.tm'); const b = rec(DRG.id); if (tm && b) tm.textContent = fm(m) + (b.d ? ' – ' + fm(m + b.d) : '');
+  const r = DRG.row.getBoundingClientRect(); if (r.bottom > innerHeight - 90) scrollBy(0, 8); else if (r.top < 60) scrollBy(0, -8);
+});
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => {
+  if (!DRG.on) return; DRG.on = false; const { row, id, m, m0 } = DRG; row.classList.remove('dragging'); row.style.transform = '';
+  if (Math.abs(m - m0) < 5) { render(); return; }
+  const b = rec(id); if (!b) return render();
+  if (b.rep && b.rep !== 'once') { S.mv = { id, m }; sheet(`<h3>${T('نبدلها لـ {0}', fm(m))}</h3><div class="muted" style="margin-bottom:10px">${esc(b.e)} ${esc(b.ti)}</div>
+    <button class="opt" data-act="mvapply" data-v="day"><span><b>${T('غير اليوم')}</b><small>${T('المرات الأخرى بحالهم')}</small></span></button>
+    <button class="opt" data-act="mvapply" data-v="all"><span><b>${T('كل المرات')}</b><small>${T('{0} كل مرة', esc(relText(Object.assign({}, b, anchorFor(b, m, S.date)), S.date)))}</small></span></button>
+    <button class="ghost" data-act="mvapply" data-v="">${T('إلغاء')}</button>`); render(); return; }
+  moveBlock(id, m, 'all');
+}));
+function anchorFor(b, m, date) {
+  if (b.mode !== 'prayer') return { mode: 'time', at: m };
+  const pt = prayerTimes(date), before = [...PRAYERS].reverse().find(p => pt[p.id] <= m);
+  return before ? { mode: 'prayer', a: before.id, side: 'after', o: m - pt[before.id] } : { mode: 'prayer', a: 'fajr', side: 'before', o: pt.fajr - m };
+}
+function moveBlock(id, m, how) {
+  const b = rec(id); if (!b) return;
+  if (how === 'day') { const mv = Object.assign({}, b.moves || {}); mv[S.date] = m; put('block', { moves: mv }, id); }
+  else { const mv = Object.assign({}, b.moves || {}); delete mv[S.date]; put('block', Object.assign(anchorFor(b, m, S.date), { moves: mv }, b.rep === 'once' || !b.rep ? { date: S.date } : {}), id); }
+  closeSheet(); render(); scheduleAlerts(); toast(T('تحطات فـ {0} ✓', fm(m)));
+  if (how !== 'day') checkConflict(id);
+}
+
+
+// ---- «debts today» card, read from the دين app (same account, table kunnash_records) ----
+const DEBTS = { list: [], people: {}, ok: false };
+async function loadDebts() {
+  if (!sb || !S.user || settings().debts === false) return;
+  try {
+    const { data, error } = await sb.from('kunnash_records').select('id,type,data,deleted').in('type', ['debt', 'person']).eq('deleted', false);
+    if (error) throw error;
+    DEBTS.people = {}; DEBTS.list = [];
+    (data || []).forEach(r => { if (r.type === 'person') DEBTS.people[r.id] = r.data || {}; else if (r.data && !r.data.archived) DEBTS.list.push(Object.assign({ id: r.id }, r.data)); });
+    DEBTS.ok = true; render();
+  } catch (e) { DEBTS.ok = false; }
+}
+const dPaid = d => (d.pays || []).reduce((a, p) => a + Number(p.a || 0), 0);
+const dLeft = d => Math.max(0, Number(d.amount) - dPaid(d));
+const dAddM = (iso, n) => { const d = dayOf(iso), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return isoDay(d); };
+function dNext(d) {
+  const r = dLeft(d); if (r <= 0) return null;
+  if (d.inst > 0) { let dt = dAddM(d.date, Math.floor(dPaid(d) / d.inst) + 1); if (d.due && dt > d.due) dt = d.due; return { date: dt, amount: Math.min(d.inst, r) }; }
+  return d.due ? { date: d.due, amount: r } : null;
+}
+function debtsCard() {
+  if (!DEBTS.ok || settings().debts === false || S.date !== todayISO()) return '';
+  const t = todayISO(), lim = addDays(t, 3);
+  const L = DEBTS.list.map(d => ({ d, n: dNext(d) })).filter(x => x.n && x.n.date <= lim).sort((a, b) => a.n.date.localeCompare(b.n.date)).slice(0, 5);
+  if (!L.length) return '';
+  const fmtA = v => Number(v).toLocaleString(locale(), { maximumFractionDigits: 2 });
+  const when = dt => dt < t ? T('فات {0} نهار', Math.round((dayOf(t) - dayOf(dt)) / 864e5)) : dt === t ? T('اليوم') : dt === addDays(t, 1) ? T('غدا') : esc(dayOf(dt).toLocaleDateString(locale(), { weekday: 'short' }));
+  return `<a class="debts" href="${esc((CFG.APPS || {}).dayn || '#')}" target="_blank" rel="noopener"><div class="dh"><b>📒 ${T('ديون قريبة')}</b><small>${T('من تطبيق دين')} ‹</small></div>
+    ${L.map(({ d, n }) => { const nm = (DEBTS.people[d.personId] || {}).name || '—', out = d.dir === 'out';
+      return `<div class="drow ${n.date < t ? 'late' : ''}"><span class="dd ${out ? 'out' : 'in'}">${out ? '↑' : '↓'}</span><span class="dn"><b>${esc(nm)}</b><small>${out ? T('خاصك تخلص') : T('خاصك تقبض')} · ${when(n.date)}</small></span><span class="da">${fmtA(n.amount)} <small>${esc(d.cur || 'MAD')}</small></span></div>`; }).join('')}</a>`;
 }
 
 // ---------- events ----------
@@ -1437,6 +1525,7 @@ document.addEventListener('click', e => {
   if (a === 'islamic') { setSettings({ islamic: settings().islamic === false }); render(); return; }
   if (a === 'hijri') { choiceSheet(T('التاريخ الهجري'), [[-1, '-1', T('نهار قبل')], [0, '0', 'Umm al-Qura'], [1, '+1', T('نهار من بعد')]], 'sethijri', +settings().hijriAdj || 0); return; }
   if (a === 'sethijri') { setSettings({ hijriAdj: +v }); closeSheet(); render(); return; }
+  if (a === 'debts') { setSettings({ debts: settings().debts === false }); render(); if (settings().debts !== false) loadDebts(); return; }
   if (a === 'jumua') { setSettings({ jumua: settings().jumua === false }); render(); return; }
   if (a === 'notify') { toggleNotify(); return; }
   if (a === 'prayalert') { choiceSheet(T('تنبيه الصلاة'), [[-1, T('بلا')], [0, T('فالوقت')], [5, T('{0} قبل', dur(5))], [10, T('{0} قبل', dur(10))], [15, T('{0} قبل', dur(15))], [30, T('{0} قبل', dur(30))]], 'setprayalert', settings().prayAlert); return; }
@@ -1587,14 +1676,14 @@ function initCloud() {
     if (S.user && S.user.id !== was) {
       if (DB.meta.owner && DB.meta.owner !== S.user.id) DB.meta.lastPull = null;
       DB.meta.owner = S.user.id; Object.keys(DB.recs).forEach(id => { DB.meta.dirty[id] = 1; }); save();
-      sync().then(loadLove);
+      sync().then(loadLove).then(loadDebts);
     }
     render();
   });
   const errp = new URLSearchParams(location.hash.slice(1)).get('error_description') || new URLSearchParams(location.search).get('error_description');
   if (errp) setTimeout(() => toast(errp), 400);
   window.addEventListener('online', scheduleSync);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sync(); loadLove(); render(); scheduleAlerts(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sync(); loadLove(); loadDebts(); render(); scheduleAlerts(); } });
 }
 
 // ---------- boot ----------
