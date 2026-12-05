@@ -1,11 +1,11 @@
 /* ميقات: white, airy planner. Prayers = sky-tinted anchor capsules, tasks = colored capsules sized by duration. */
-/* ميقات · family style (shared with دين and حب): cream ground, deep green gradient, gold star, Amiri titles + IBM Plex Sans Arabic. */
+/* ميقات · family style (shared with دين and حب): cream ground, deep green gradient, gold star, Readex Pro (Amiri only for Quran and adhkar). */
 :root{
   --bg:#F7F5F0; --bg2:#EFECE4; --bg3:#E6E2D7; --card:#FFFFFF; --ink:#14201B; --ink2:#5C6863; --ink3:#9AA39E;
   --line:#EEE9DD; --accent:#23B07F; --accent-d:#0A4A37; --accent-soft:#DDF3EA; --gold:#E9B949; --gold-soft:#FFF6DD; --cream:#FBF3E0;
   --love:#D9534F; --love-soft:#FBE4E3; --warn:#D98A12; --warn-soft:#FFF1D6;
   --grad:linear-gradient(135deg,#23B07F,#0A4A37); --shadow:0 6px 24px rgba(20,32,27,.07); --scrim:rgba(10,20,15,.42);
-  --f:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; --fd:Amiri,"Noto Naskh Arabic",serif;
+  --f:"Readex Pro","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; --fd:"Readex Pro","Noto Sans Arabic",sans-serif; --fq:Amiri,"Noto Naskh Arabic",serif;
   --c-coral:#FF7A6B; --c-sun:#F5B82E; --c-lime:#8BC34A; --c-mint:#23B07F; --c-teal:#14B8A6; --c-sky:#4B9BF5; --c-indigo:#5C6BC0;
   --c-violet:#8B5CF6; --c-rose:#EC4899; --c-red:#E5484D; --c-brown:#A1887F; --c-slate:#6B7A99;
 }
@@ -308,7 +308,7 @@ input,textarea,select{font-size:16px}
 #splash .sp-moon{transform-box:fill-box;transform-origin:center;animation:spmoon .9s .15s cubic-bezier(.2,.8,.2,1) both}
 #splash .sp-star{transform-box:fill-box;transform-origin:center;animation:spstar .65s .9s ease-out both}
 #splash b{font:700 52px/1.2 var(--fd);animation:spup .7s 1.1s both}
-#splash small{font:400 19px/1.7 var(--fd);opacity:.95;max-width:320px;text-wrap:balance;text-align:center;padding:0 20px;animation:spup .7s 1.35s both}
+#splash small{font:400 19px/1.7 var(--fq);opacity:.95;max-width:320px;text-wrap:balance;text-align:center;padding:0 20px;animation:spup .7s 1.35s both}
 #splash em{font-style:normal;font-size:12px;opacity:.7;margin-top:2px;animation:spup .7s 1.5s both}
 #splash .sp-dots{margin-top:46px;display:flex;gap:8px}#splash .sp-dots i{width:7px;height:7px;border-radius:50%;background:#E9B949;animation:spblink .9s 1.5s 3 both}
 #splash .sp-dots i:nth-child(2){animation-delay:1.65s}#splash .sp-dots i:nth-child(3){animation-delay:1.8s}
@@ -444,7 +444,9 @@ details.oth summary{text-align:center;color:var(--ink2);font-size:13px;margin:4p
 
 /* motivating verse / hadith card */
 .motiv{display:block;width:100%;margin:16px 0 4px;padding:14px 16px;border-radius:18px;text-align:center;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);color:var(--ink)}
-.motiv .mq{display:block;font:400 18px/1.8 var(--fd);direction:rtl}
+.motiv .mq{display:block;font:400 18px/1.8 var(--fq);direction:rtl}
 .motiv .mt{display:block;font-size:13px;color:var(--ink2);margin-top:4px;font-style:italic}
 .motiv small{display:block;font-size:11.5px;color:var(--ink3);margin-top:6px}
 .sr .toggle{pointer-events:none;flex:none}
+
+.dhikr p{font-family:var(--fq);font-size:17px;line-height:1.9}
