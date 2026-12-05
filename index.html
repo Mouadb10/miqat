@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ypdnhlezyyjcdmtkgera.supabase.co https://*.googleusercontent.com; connect-src 'self' https://ypdnhlezyyjcdmtkgera.supabase.co wss://ypdnhlezyyjcdmtkgera.supabase.co; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ميقات</title>
 <meta name="description" content="ميقات: نظّم نهارك على حساب أوقات الصلاة، مع العادات و المهام.">
@@ -32,8 +33,8 @@
 <script src="i18n.js"></script>
 <script src="prayer.js"></script>
 <script src="vendor/supabase.js"></script>
+<script src="icons.js"></script>
 <script src="app.js"></script>
-<script>(function(){try{var d=JSON.parse(localStorage.getItem("miqat.v1")||"{}"),st=(d.recs||{}).settings||{};if(st.motiv===false)return;var Q=[["﴿فَإِذَا فَرَغْتَ فَانصَبْ ۝ وَإِلَىٰ رَبِّكَ فَارْغَب﴾","الشرح ٧-٨"],["«نِعمتان مَغبونٌ فيهما كثيرٌ من الناس: الصحةُ والفراغ»","رواه البخاري"],["﴿وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ﴾","التوبة ١٠٥"],["«احرِصْ على ما ينفعُك، واستعِنْ بالله ولا تعجِز»","رواه مسلم"]],n=new Date(),k=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)%Q.length;document.getElementById("spq").textContent=Q[k][0];document.getElementById("sps").textContent=Q[k][1]}catch(e){}})()</script>
-<script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.classList.add("out");setTimeout(function(){s.remove()},500)}},2900)</script>
+<script src="splash.js"></script>
 </body>
 </html>

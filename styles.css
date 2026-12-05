@@ -96,12 +96,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .gate .st{font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.95);color:#1b1f30;white-space:nowrap}
 .gate .st.empty{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.55)}
 .gate .soon{position:absolute;inset-inline-end:14px;top:0;font-size:10px;background:#fff;color:#1b1f30;padding:2px 8px;border-radius:0 0 8px 8px;font-weight:600}
-.g-fajr{background:linear-gradient(120deg,#33407A,#7D6BC4 55%,#F29AA0)}
-.g-dhuhr{background:linear-gradient(120deg,#2B8FD9,#5BC1E8 60%,#8FD8CF)}
-.g-asr{background:linear-gradient(120deg,#D97E25,#F0AE45 60%,#F5CD72)}
-.g-maghrib{background:linear-gradient(120deg,#C2456B,#EE6D4F 55%,#F6A14D)}
-.g-isha{background:linear-gradient(120deg,#0F1636,#27316A 60%,#4A3F86)}
-.g-jumua{background:linear-gradient(120deg,#0E7C6B,#22A88E 55%,#7FD6B8)}
+.g-fajr{--pg:linear-gradient(120deg,#33407A,#7D6BC4 55%,#F29AA0)}
+.g-dhuhr{--pg:linear-gradient(120deg,#2B8FD9,#5BC1E8 60%,#8FD8CF)}
+.g-asr{--pg:linear-gradient(120deg,#D97E25,#F0AE45 60%,#F5CD72)}
+.g-maghrib{--pg:linear-gradient(120deg,#C2456B,#EE6D4F 55%,#F6A14D)}
+.g-isha{--pg:linear-gradient(120deg,#0F1636,#27316A 60%,#4A3F86)}
+.g-jumua{--pg:linear-gradient(120deg,#0E7C6B,#22A88E 55%,#7FD6B8)}
 .minor{display:grid;grid-template-columns:44px 56px 1fr;column-gap:10px;align-items:center;color:var(--ink3);font-size:12px}
 .minor .t{text-align:center;font-size:11.5px;font-variant-numeric:tabular-nums}
 .minor .sun{justify-self:center;width:30px;height:30px;border-radius:50%;background:var(--warn-soft);display:grid;place-items:center;font-size:15px;position:relative;z-index:1}
@@ -470,3 +470,60 @@ details.oth summary{text-align:center;color:var(--ink2);font-size:13px;margin:4p
 .drow .dn{flex:1;min-width:0}.drow .dn b{display:block;font-size:14px}.drow .dn small{font-size:12px;color:var(--ink2)}
 .drow.late .dn small{color:var(--love)}
 .drow .da{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.drow .da small{font-weight:400;color:var(--ink3);font-size:11px}
+
+/* pet care assigned to partner */
+.petc{margin:10px 0 0;padding:12px 14px;border-radius:18px;background:var(--love-soft);border:1px solid color-mix(in srgb,var(--love) 25%,transparent)}
+.petc .ph{display:flex;justify-content:space-between;align-items:baseline}.petc .ph small{color:var(--ink2);font-size:12px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pchips span{padding:4px 10px;border-radius:999px;background:var(--card);font-size:12.5px}.pchips span.ok{opacity:.6;text-decoration:line-through}
+
+button.energy{width:100%;text-align:start;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.energy .ebar{position:relative;overflow:visible}.energy .ebar em{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink);border-radius:1px}
+.energy small{color:var(--ink2)}.energy.hi small{color:var(--warn)}
+
+.altadd{display:inline-flex;gap:6px;align-items:center}.altadd .inp{width:84px;padding:6px 10px}
+
+.ed-links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ed-links a{padding:5px 10px;border-radius:999px;background:var(--bg2);color:var(--accent-d);font-size:13px;text-decoration:none}
+
+/* time-of-day colours on the timeline rail */
+.conn .ln{border-left:0;width:3px;border-radius:2px;background:linear-gradient(var(--g1,var(--line)),var(--g2,var(--line)));opacity:.55}
+
+/* calmer prayer bands: soft tint, colour lives in the orb and a thin edge */
+.gate{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;isolation:isolate}
+.gate::before{content:"";position:absolute;inset:0;background:var(--pg);opacity:.13;z-index:-1}
+.gate::after{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:4px;border-radius:0 4px 4px 0;background:var(--pg)}
+.gate .orb{background:var(--pg);color:#fff}
+.gate .nm{font-size:17px}.gate .meta{color:var(--ink2);opacity:1}
+.gate .st{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.gate .st.empty{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.gate .soon{background:var(--pg);color:#fff}
+/* items and prayers not reached yet are dimmed (full colour again in rearrange mode) */
+.tl .row.future,.tl .gate.future{opacity:.55;filter:saturate(.55)}
+.tl.arr .row.future{opacity:1;filter:none}
+
+.tl .row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* header icons next to the date */
+.hd-btns{display:flex;gap:6px;align-items:center}
+.hib{position:relative;width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;color:var(--ink)}
+.hib.on{background:var(--accent-d);color:#fff;border-color:transparent}
+.hib i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--gold);color:#3a2a00;font:700 11px/18px var(--f);font-style:normal}
+/* debts card collapsed */
+.debts.mini{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:10px 14px}
+.debts.mini small{flex:1;color:var(--ink2);font-size:12px}
+.debts .dcnt{min-width:22px;height:22px;border-radius:11px;background:var(--bg2);display:grid;place-items:center;font-size:12px;font-weight:700}.debts .dcnt.late{background:var(--love);color:#fff}
+.debts .dh{display:flex;justify-content:space-between;align-items:baseline}
+a.drow{color:inherit;text-decoration:none}
+.dopen{display:block;text-align:center;font-size:12.5px;color:var(--accent);margin-top:6px;text-decoration:none}
+/* calmer top prayer bar unless the prayer is close */
+.pbar:not(.soon){background:var(--card);color:var(--ink);border:1px solid var(--line);position:relative;isolation:isolate;overflow:hidden}
+.pbar:not(.soon)::before{content:"";position:absolute;inset:0;background:var(--pg);opacity:.12;z-index:-1}
+.pbar:not(.soon) .pi{background:var(--pg);color:#fff}.pbar:not(.soon) .pt small{color:var(--ink2);opacity:1}
+
+/* line icons (icons.js) */
+svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
+.cap svg.ic{width:24px;height:24px;color:#fff;vertical-align:middle}
+.hli svg.ic,.si svg.ic,.ed-icon svg.ic{width:22px;height:22px;color:var(--cc,var(--accent-d))}
+.hib svg.ic{width:20px;height:20px}
+.icgrid button svg.ic{width:24px;height:24px;color:var(--ink)}
+.icgrid button.on svg.ic{color:var(--accent)}
+.sug .si svg.ic{color:#fff}
+.gate .soon svg.ic,.pbar svg.ic{color:inherit}
