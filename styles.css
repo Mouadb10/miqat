@@ -556,3 +556,8 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-
 .seg.tabs button{border-bottom:0;border-radius:11px;padding:9px 4px;justify-content:center;font-size:12.5px}
 .seg.tabs button::after{display:none}
 .seg.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* Progress = solid gold, no gradient (Mouad 2026-12-05, all apps) */
+.energy .ebar i{background:var(--gold)}
+.energy.hi .ebar i{background:var(--love)}
+.hring{background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--bg3) 0)}
+.wbars i{background:color-mix(in srgb,var(--gold) 45%,var(--bg3))}.wbars i.full{background:var(--gold)}

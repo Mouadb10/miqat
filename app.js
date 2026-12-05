@@ -1851,10 +1851,20 @@ function acPast() {
   recs('block').sort((a, b) => String(b.u || b.date || '').localeCompare(String(a.u || a.date || ''))).forEach(b => { const k = (b.ti || '').trim(); if (k && !seen.has(k.toLowerCase())) seen.set(k.toLowerCase(), b); });
   return [...seen.values()];
 }
+// Latin Darija ("ba", "3abd", "7mad", "chri") and Arabic both reduce to one Arabic consonant skeleton, so "ba" finds "بابا".
+const AC_DI = [['kh', 'خ'], ['gh', 'غ'], ['ch', 'ش'], ['sh', 'ش'], ['th', 'ث'], ['dj', 'ج'], ['ou', 'و']];
+const AC_1 = { b: 'ب', p: 'ب', t: 'ت', j: 'ج', '7': 'ح', '5': 'خ', d: 'د', r: 'ر', z: 'ز', s: 'س', c: 'ك', '9': 'ق', q: 'ق', '3': 'ع', f: 'ف', v: 'ف', k: 'ك', g: 'ك', l: 'ل', m: 'م', n: 'ن', h: 'ه', '8': 'ه', w: 'و', y: 'ي', x: 'كس', '2': 'ء' };
+function acSkel(str) {
+  let x = String(str || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064B-\u0652\u0670]/g, '');
+  AC_DI.forEach(([a, b]) => { x = x.split(a).join(b); });
+  x = x.replace(/[a-z0-9]/g, ch => AC_1[ch] != null ? AC_1[ch] : '');
+  return x.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ڭگ]/g, 'ك').replace(/ى/g, 'ي').replace(/[اويء\sـ'’-]/g, '');
+}
 function acHide() { const x = document.getElementById('acl'); if (x) x.remove(); }
 function acShow(inp) {
   const q = (inp.value || '').trim().toLowerCase(); if (q.length < 1) return acHide();
-  const L = acPast().filter(b => { const t = b.ti.toLowerCase(); return t !== q && (t.startsWith(q) || t.includes(' ' + q) || (q.length > 1 && t.includes(q))); })
+  const qs = acSkel(q);
+  const L = acPast().filter(b => { const t = b.ti.toLowerCase(); if (t === q) return false; if (t.startsWith(q) || t.includes(' ' + q) || (q.length > 1 && t.includes(q))) return true; return !!qs && t.split(/\s+/).some((w, i, a) => { const k = acSkel(a.slice(i).join(' ')); return k.startsWith(qs) || (k[0] === 'ل' && k.slice(1).startsWith(qs)); }); })
     .sort((a, b) => (b.ti.toLowerCase().startsWith(q) ? 1 : 0) - (a.ti.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 5);
   if (!L.length) return acHide();
   let box = document.getElementById('acl'); if (!box) { box = document.createElement('div'); box.id = 'acl'; box.className = 'acl'; document.body.appendChild(box); }
