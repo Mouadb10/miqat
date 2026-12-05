@@ -1222,7 +1222,7 @@ function viewCal() {
   const d0 = dayOf(sel), title = hm ? hijri(sel).split(' ').slice(1).join(' ') : d0.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   const sub = hm ? d0.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) : hijri(sel).split(' ').slice(1).join(' ');
   return `<div class="hd2"><div><h2>${esc(title)}</h2><div class="muted">${esc(sub)}</div></div><div style="display:flex;gap:6px"><button class="ib" data-act="calnav" data-v="-1">${isEN() ? IC.left : IC.right}</button><button class="ib" data-act="calnav" data-v="1">${isEN() ? IC.right : IC.left}</button><button class="ib" data-act="vmenu">☰</button></div></div>
-    <div class="seg" style="margin-top:12px"><button data-act="tab" data-v="today">${T('الجدول')}</button><button class="${mode === 'week' ? 'on' : ''}" data-act="calmode" data-v="week">${T('السيمانة')}</button><button class="${mode === 'month' ? 'on' : ''}" data-act="calmode" data-v="month">${T('الشهر')}</button></div>${body}`;
+    <div class="seg tabs" style="margin-top:12px"><button data-act="tab" data-v="today">${T('الجدول')}</button><button class="${mode === 'week' ? 'on' : ''}" data-act="calmode" data-v="week">${T('السيمانة')}</button><button class="${mode === 'month' ? 'on' : ''}" data-act="calmode" data-v="month">${T('الشهر')}</button></div>${body}`;
 }
 function viewMenu() {
   const v = viewOpt(), st = settings(), tg = (k, on) => `<button class="toggle ${on ? 'on' : ''}" data-act="vopt" data-v="${k}"></button>`;
@@ -1836,6 +1836,7 @@ applyLang(); applyTheme();
 if (settings().theme === 'auto') matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 if (!DB.meta.adhkar1) { recs('block').filter(b => isDhikr(b) && +b.d === 15).forEach(b => put('block', { d: 1 }, b.id)); DB.meta.adhkar1 = true; save(); }
 render(); scrollToNow();
+{ const go = new URLSearchParams(location.search).get('go'); if (go && DB.meta.onboarded) { history.replaceState(null, '', location.pathname); if (go === 'plan' || go === 'habits' || go === 'tasks') { S.tab = go; render(); } else if (go === 'task' || go === 'habit' || go === 'event') setTimeout(() => startWizard(go), 300); } }
 initCloud(); scheduleAlerts();
 setInterval(() => { if (!sheetOpen() && S.tab === 'today' && document.visibilityState === 'visible') render(); }, 60000);
 let lastDay = todayISO();
@@ -1843,5 +1844,34 @@ setInterval(() => { const t = todayISO(); if (t !== lastDay) { if (S.date === la
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('fab').addEventListener('click', () => { if (S.tab === 'tasks') startWizard('task'); else if (S.tab === 'habits' || S.tab === 'habit') startWizard('habit'); else addChooser(); });
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+// ---- Title autocomplete from past entries (Mouad: type "Ba" → suggest "baba" etc.) ----
+const AC_IDS = { 'wz-ti': 1, 'qt-ti': 1, 'ed-ti': 1 };
+function acPast() {
+  const seen = new Map();
+  recs('block').sort((a, b) => String(b.u || b.date || '').localeCompare(String(a.u || a.date || ''))).forEach(b => { const k = (b.ti || '').trim(); if (k && !seen.has(k.toLowerCase())) seen.set(k.toLowerCase(), b); });
+  return [...seen.values()];
+}
+function acHide() { const x = document.getElementById('acl'); if (x) x.remove(); }
+function acShow(inp) {
+  const q = (inp.value || '').trim().toLowerCase(); if (q.length < 1) return acHide();
+  const L = acPast().filter(b => { const t = b.ti.toLowerCase(); return t !== q && (t.startsWith(q) || t.includes(' ' + q) || (q.length > 1 && t.includes(q))); })
+    .sort((a, b) => (b.ti.toLowerCase().startsWith(q) ? 1 : 0) - (a.ti.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 5);
+  if (!L.length) return acHide();
+  let box = document.getElementById('acl'); if (!box) { box = document.createElement('div'); box.id = 'acl'; box.className = 'acl'; document.body.appendChild(box); }
+  const r = inp.getBoundingClientRect(); box.style.top = (r.bottom + 4) + 'px'; box.style.left = Math.max(8, r.left) + 'px'; box.style.width = Math.min(window.innerWidth - 16, Math.max(220, r.width)) + 'px';
+  box.dataset.for = inp.id;
+  box.innerHTML = `<small>${T('كتبتيها قبل')}</small>` + L.map(b => `<button type="button" data-acid="${b.id}"><span class="aci" style="--cc:${col(b.c)}">${ie(b.e || guessIcon(b.ti) || '•')}</span><b>${esc(b.ti)}</b><small>${esc(b.habit ? T('عادة') : b.mode === 'prayer' ? relText(b, todayISO()) : '')}</small></button>`).join('');
+}
+document.addEventListener('input', e => { if (AC_IDS[e.target.id]) acShow(e.target); });
+document.addEventListener('focusout', e => { if (AC_IDS[e.target.id]) setTimeout(() => { const a = document.activeElement; if (!a || !AC_IDS[a.id]) acHide(); }, 150); });
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest && e.target.closest('#acl [data-acid]'); if (!btn) { if (!(e.target.closest && e.target.closest('#acl'))) acHide(); return; }
+  e.preventDefault(); e.stopPropagation();
+  const b = rec(btn.dataset.acid), forId = document.getElementById('acl').dataset.for; acHide(); if (!b) return;
+  const D = forId === 'ed-ti' ? S.ed : WZ.D; if (D) { D.ti = b.ti; if (b.e) D.e = b.e; if (b.c) D.c = b.c; if (b.d && forId !== 'qt-ti') D.d = b.d; }
+  if (forId === 'ed-ti') { drawEditor(); } else if (forId === 'wz-ti') { drawWz(0); } else { const i = document.getElementById('qt-ti'); if (i) i.value = b.ti; }
+  setTimeout(() => { const i = document.getElementById(forId); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (x) { } } }, 30);
+}, true);
 window.MIQAT = { DB, S, render };
 })();
+

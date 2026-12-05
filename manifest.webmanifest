@@ -10,8 +10,67 @@
   "background_color": "#0A4A37",
   "theme_color": "#0A4A37",
   "icons": [
-    { "src": "icons/icon-192.png?v=5", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png?v=5", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png?v=5", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png?v=5",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "زيد مهمة",
+      "short_name": "مهمة",
+      "url": "./?go=task",
+      "icons": [
+        {
+          "src": "icons/icon-192.png?v=5",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "خطط نهارك",
+      "short_name": "خطط نهارك",
+      "url": "./?go=plan",
+      "icons": [
+        {
+          "src": "icons/icon-192.png?v=5",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "العادات",
+      "short_name": "العادات",
+      "url": "./?go=habits",
+      "icons": [
+        {
+          "src": "icons/icon-192.png?v=5",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "عادة جديدة",
+      "short_name": "عادة",
+      "url": "./?go=habit",
+      "icons": [
+        {
+          "src": "icons/icon-192.png?v=5",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
